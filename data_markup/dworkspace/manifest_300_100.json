@@ -1,0 +1,9 @@
+{
+  "workspace": "dworkspace",
+  "source": "jobs_clean.jsonl",
+  "seed": 42,
+  "total": 9329,
+  "offset": 300,
+  "n": 100,
+  "outfile": "dworkspace\\tasks_for_doccano_300_100.jsonl"
+}
