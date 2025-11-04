@@ -131,6 +131,66 @@ HR_NER_Skill_Knowledge_Extraction/
 
 ---
 
+## 🚀 Пример инференса модели
+
+Ниже приведён пример, как запустить распознавание сущностей типов **Skill** и **Knowledge** на тексте вакансии.
+Для примера можно использовать любую опубликованную модель с [HuggingFace](https://huggingface.co/seleznevchamp1) —
+например:
+`seleznevchamp1/ruroberta-large-NER-augmented` или `seleznevchamp1/rubert-tiny2-NER-no_aug`.
+
+```python
+# === INFERENCE FOR SKILL & KNOWLEDGE NER ===
+!pip install -q transformers datasets seqeval
+
+from transformers import AutoTokenizer, AutoModelForTokenClassification, pipeline
+
+# Укажите путь к модели (локально или с HuggingFace)
+model_path = "seleznevchamp1/ruroberta-large-NER-augmented"
+
+# Загрузка токенизатора и модели
+tokenizer = AutoTokenizer.from_pretrained(model_path)
+model = AutoModelForTokenClassification.from_pretrained(model_path)
+
+# Создание пайплайна NER
+ner_pipeline = pipeline(
+    "ner",
+    model=model,
+    tokenizer=tokenizer,
+    aggregation_strategy="simple"
+)
+
+# Пример текста вакансии
+job_text = """
+IOS-разработчик Привет! Мы "Smorodina" — команда профессиональной мобильной разработки.
+Сейчас мы в поисках iOS-разработчика, который усилит нашу команду.
+Чем предстоит заниматься: разработка нового функционала, участие в code review, работа в SCRUM-команде.
+Что мы ждем от кандидата: уверенное владение Swift, UIKit, XCTest, Clean Architecture, SOLID.
+"""
+
+# Предсказание сущностей
+entities = ner_pipeline(job_text)
+
+# Фильтрация только Skill / Knowledge
+filtered_entities = [e for e in entities if e['entity_group'] in ['Skill', 'Knowledge']]
+
+print("Найденные сущности:")
+for e in filtered_entities:
+    print(f"{e['entity_group']}: {e['word']} (позиции {e['start']}–{e['end']})")
+
+# Визуализация разметки в тексте
+highlighted_text = job_text
+for e in sorted(filtered_entities, key=lambda x: x['start'], reverse=True):
+    highlighted_text = (
+        highlighted_text[:e['start']] +
+        f"[{e['word']}|{e['entity_group']}]" +
+        highlighted_text[e['end']:]
+    )
+
+print("\nТекст с подсветкой сущностей:")
+print(highlighted_text)
+```
+---
+
 ## 📊 Результаты
 
 | Модель                     | Precision | Recall   | F1-score |
